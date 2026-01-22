@@ -1,0 +1,4 @@
+seen_requests.json
+*.log
+__pycache__/
+.DS_Store
