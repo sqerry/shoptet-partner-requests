@@ -9,10 +9,13 @@ import urllib.error
 import ssl
 import re
 import json
-import os
+import sys
 import subprocess
 from pathlib import Path
 from html import unescape
+
+# Check if running manually (shows "no new requests" notification)
+MANUAL_MODE = "--manual" in sys.argv
 
 # Configuration
 URL = "https://partneri.shoptet.cz/poptavky/?filterby=active"
@@ -169,10 +172,11 @@ def main():
                 log(f"  - {req['title']}: {req['url']}")
         else:
             log("No new requests found")
-            subprocess.run([
-                "osascript", "-e",
-                f'display notification "Žádné nové poptávky. Celkem {len(requests)} aktivních." with title "Shoptet Monitor" sound name "Pop"'
-            ], capture_output=True)
+            if MANUAL_MODE:
+                subprocess.run([
+                    "osascript", "-e",
+                    f'display notification "Žádné nové poptávky. Celkem {len(requests)} aktivních." with title "Shoptet Monitor" sound name "Pop"'
+                ], capture_output=True)
 
         # Only keep currently active requests (removes closed/old ones)
         current_urls = {r['url'] for r in requests}
