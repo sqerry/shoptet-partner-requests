@@ -167,17 +167,12 @@ def main():
                     url=req['url']
                 )
                 log(f"  - {req['title']}: {req['url']}")
-
-            # Update seen requests
-            seen_urls.update(r['url'] for r in requests)
-            save_seen_requests(seen_urls)
         else:
             log("No new requests found")
-            # Still update the list in case some were removed
-            current_urls = {r['url'] for r in requests}
-            # Keep seen URLs that are still active, add any new ones
-            updated_seen = seen_urls.union(current_urls)
-            save_seen_requests(updated_seen)
+
+        # Only keep currently active requests (removes closed/old ones)
+        current_urls = {r['url'] for r in requests}
+        save_seen_requests(current_urls)
 
     log("Check complete")
 
